@@ -1,0 +1,26 @@
+# Environment & Signing Secrets (NEVER commit certificates or keys)
+.env
+.env.*
+!.env.example
+*.pfx
+*.p12
+*.cer
+*.crt
+*.key
+*.pem
+
+# Build & Package Outputs
+dist/
+msix/layout/
+msix/priconfig.xml
+src-native/**/bin/
+src-native/**/obj/
+src-native/DeskInbox.Installer/payload.zip
+src-tauri/target/
+node_modules/
+
+# OS & Editor
+.DS_Store
+Thumbs.db
+.vs/
+*.user

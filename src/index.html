@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' https://app.deskinbox.local asset: tauri:; img-src 'self' https://app.deskinbox.local https://screenshots.deskinbox.local data: blob: asset: https://asset.localhost; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self' ipc: http://ipc.localhost https://app.deskinbox.local">
+  <title>DeskInbox — a universal “save it for later”</title>
+  <link rel="icon" type="image/png" href="assets/mark-64.png">
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    html:not(.dark) .only-dark, html.dark .only-light { display: none !important; }
+  </style>
+</head>
+<body>
+
+  <!-- ============ Icon sprite (Fluent-style line icons) ============ -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="i-inbox" viewBox="0 0 24 24"><path d="M3.5 13.5h4.2l1.6 2.5h5.4l1.6-2.5h4.2"/><path d="M5.6 5.5h12.8l2.1 8v4a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2v-4z"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></symbol>
+    <symbol id="i-note" viewBox="0 0 24 24"><path d="M6.5 3.5h7l4 4v11a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2v-13a2 2 0 0 1 2-2z"/><path d="M13.5 3.5v4h4M8.5 12.5h7M8.5 16h5"/></symbol>
+    <symbol id="i-image" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M20.5 15.5l-4.5-4.5-8.5 8.5"/></symbol>
+    <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3.5 7.5a2 2 0 0 1 2-2h3.8l2 2h7.2a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/></symbol>
+    <symbol id="i-task" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8.5 12.2l2.4 2.3 4.6-5"/></symbol>
+    <symbol id="i-archive" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="4" rx="1"/><path d="M5 8.5v9a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-9M10 12.5h4"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4.5 6.5h15M9.5 6.5V4.8a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v1.7M6.5 6.5l.8 12a2 2 0 0 0 2 1.8h5.4a2 2 0 0 0 2-1.8l.8-12M10 10.5v6M14 10.5v6"/></symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 13.5l1.3 1-1.8 3.1-1.6-.5a7.5 7.5 0 0 1-2.2 1.3l-.3 1.6h-3.6l-.3-1.6a7.5 7.5 0 0 1-2.2-1.3l-1.6.5-1.8-3.1 1.3-1a7.5 7.5 0 0 1 0-3l-1.3-1 1.8-3.1 1.6.5a7.5 7.5 0 0 1 2.2-1.3l.3-1.6h3.6l.3 1.6a7.5 7.5 0 0 1 2.2 1.3l1.6-.5 1.8 3.1-1.3 1a7.5 7.5 0 0 1 0 3z"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8.5" y="8.5" width="11" height="11" rx="2"/><path d="M15.5 8.5v-2a2 2 0 0 0-2-2h-7a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h2"/></symbol>
+    <symbol id="i-restore" viewBox="0 0 24 24"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3L4.5 9"/><path d="M4.5 4.5V9H9"/></symbol>
+    <symbol id="i-open" viewBox="0 0 24 24"><path d="M13.5 4.5h6v6M19.5 4.5l-9 9"/><path d="M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4"/></symbol>
+    <symbol id="i-grid" viewBox="0 0 24 24"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6.5h11M9 12h11M9 17.5h11"/><circle cx="5" cy="6.5" r=".6"/><circle cx="5" cy="12" r=".6"/><circle cx="5" cy="17.5" r=".6"/></symbol>
+    <symbol id="i-paste" viewBox="0 0 24 24"><path d="M9 4.5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-12a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="3.5" rx="1"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4L6 18M18 6l1.4-1.4"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M19.5 14.5A7.5 7.5 0 0 1 9.5 4.5a7.5 7.5 0 1 0 10 10z"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 4l9 15.5H3z"/><path d="M12 10v4M12 17h.01"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></symbol>
+    <symbol id="i-palette" viewBox="0 0 24 24"><path d="M12 3.5a8.5 8.5 0 0 0 0 17c1.2 0 1.7-.8 1.7-1.6 0-1.1-.9-1.4-.9-2.4 0-.9.7-1.5 1.6-1.5h2a4 4 0 0 0 4.1-4c0-4.2-3.8-7.5-8.5-7.5z"/><circle cx="7.8" cy="11" r="1"/><circle cx="10.5" cy="7.5" r="1"/><circle cx="15" cy="7.8" r="1"/></symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.4 2.4 3.5 5.2 3.5 8.5s-1.1 6.1-3.5 8.5c-2.4-2.4-3.5-5.2-3.5-8.5S9.6 5.9 12 3.5z"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+    <symbol id="i-keyboard" viewBox="0 0 24 24"><rect x="2.5" y="5.5" width="19" height="13" rx="2"/><path d="M6.5 9.5h1M10 9.5h1M13.5 9.5h1M17 9.5h1M6.5 13h1M10 13h4M17 13h1M8 16h8"/></symbol>
+    <symbol id="i-database" viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="7.5" ry="2.8"/><path d="M4.5 6v6c0 1.5 3.4 2.8 7.5 2.8s7.5-1.3 7.5-2.8V6"/><path d="M4.5 12v6c0 1.5 3.4 2.8 7.5 2.8s7.5-1.3 7.5-2.8v-6"/></symbol>
+    <symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 7.5h3l1.8-2.5h6.4L17 7.5h3a1.5 1.5 0 0 1 1.5 1.5v9.5a1.5 1.5 0 0 1-1.5 1.5H4a1.5 1.5 0 0 1-1.5-1.5V9A1.5 1.5 0 0 1 4 7.5z"/><circle cx="12" cy="13.5" r="3.5"/></symbol>
+  </svg>
+
+  <!-- Drag-and-drop overlay -->
+  <div id="fileDropOverlay" class="drop-overlay hidden" aria-hidden="true">
+    <div class="drop-overlay__card">
+      <img src="assets/mark-64.png" alt="">
+      <div class="drop-overlay__title">Drop files to save to DeskInbox</div>
+      <div class="drop-overlay__sub">Files are linked in place without duplicating unless “Keep a copy” is enabled.</div>
+    </div>
+  </div>
+
+  <div class="window" id="mainWindowFrame">
+
+    <!-- ================= TITLE BAR ================= -->
+    <header class="titlebar" id="winTitlebar" data-tauri-drag-region>
+      <div class="titlebar__app" data-tauri-drag-region>
+        <img src="assets/mark-64.png" alt="" data-tauri-drag-region>
+        <span class="titlebar__name" data-tauri-drag-region>DeskInbox</span>
+        <span class="titlebar__tag" data-tauri-drag-region>Save it for later</span>
+      </div>
+
+      <div class="titlebar__search" data-tauri-drag-region>
+        <label class="search">
+          <svg class="ic ic-sm"><use href="#i-search"/></svg>
+          <input id="winSearchInput" type="text" placeholder="Search notes, links, files and tags" autocomplete="off">
+          <span class="kbd">Ctrl+E</span>
+        </label>
+      </div>
+
+      <div class="titlebar__right">
+        <button id="themeToggleBtn" class="icon-btn" title="Switch theme">
+          <svg id="themeSunIcon" class="ic"><use href="#i-sun"/></svg>
+          <svg id="themeMoonIcon" class="ic hidden"><use href="#i-moon"/></svg>
+        </button>
+        <span class="divider-v"></span>
+        <button id="winMinBtn" class="caption-btn" title="Minimize"><svg viewBox="0 0 10 10"><path d="M0 5h10" stroke="currentColor" stroke-width="1"/></svg></button>
+        <button id="winMaxBtn" class="caption-btn" title="Maximize"><svg id="winMaxIcon" viewBox="0 0 10 10"><rect x=".5" y=".5" width="9" height="9" rx="1.2" fill="none" stroke="currentColor" stroke-width="1"/></svg></button>
+        <button id="winCloseBtn" class="caption-btn caption-btn--close" title="Close"><svg viewBox="0 0 10 10"><path d="M.5.5l9 9M9.5.5l-9 9" stroke="currentColor" stroke-width="1"/></svg></button>
+      </div>
+    </header>
+
+    <div class="shell">
+
+      <!-- ================= NAVIGATION PANE ================= -->
+      <aside class="nav" id="navRail">
+        <div class="nav__brand">
+          <img class="wordmark only-light" src="assets/wordmark-light.png" alt="DeskInbox">
+          <img class="wordmark only-dark" src="assets/wordmark-dark.png" alt="DeskInbox">
+          <img class="mark-only hidden" src="assets/mark-64.png" alt="DeskInbox" style="height:28px">
+          <span class="badge-ver" id="navAppVersion">v2.0</span>
+        </div>
+
+        <button id="navNewBtn" class="btn btn--accent btn--block btn--lg" title="New capture (Ctrl+N)">
+          <svg class="ic"><use href="#i-plus"/></svg>
+          <span class="btn-label">New capture</span>
+          <span class="kbd-inline">Ctrl+N</span>
+        </button>
+
+        <div class="nav__scroll">
+          <nav class="nav__section" aria-label="Library">
+            <button class="nav-item is-active" data-nav="inbox"><svg class="ic"><use href="#i-inbox"/></svg><span class="nav-item__label">Inbox</span><span id="badgeInbox" class="nav-item__count is-pill">0</span></button>
+            <button class="nav-item" data-nav="starred"><svg class="ic"><use href="#i-star"/></svg><span class="nav-item__label">Starred</span><span id="badgeStarred" class="nav-item__count">0</span></button>
+            <button class="nav-item" data-nav="reminders"><svg class="ic"><use href="#i-clock"/></svg><span class="nav-item__label">Reminders</span><span id="badgeReminders" class="nav-item__count">0</span></button>
+          </nav>
+
+          <nav class="nav__section" aria-label="Types">
+            <div class="nav__heading"><span>Types</span></div>
+            <button class="nav-item" data-nav="type-link"><svg class="ic"><use href="#i-link"/></svg><span class="nav-item__label">Links</span><span id="badgeLinks" class="nav-item__count">0</span></button>
+            <button class="nav-item" data-nav="type-note"><svg class="ic"><use href="#i-note"/></svg><span class="nav-item__label">Snippets</span><span id="badgeNotes" class="nav-item__count">0</span></button>
+            <button class="nav-item" data-nav="type-screenshot"><svg class="ic"><use href="#i-image"/></svg><span class="nav-item__label">Screenshots</span><span id="badgeScreenshots" class="nav-item__count">0</span></button>
+            <button class="nav-item" data-nav="type-file"><svg class="ic"><use href="#i-folder"/></svg><span class="nav-item__label">Files</span><span id="badgeFiles" class="nav-item__count">0</span></button>
+            <button class="nav-item" data-nav="type-task"><svg class="ic"><use href="#i-task"/></svg><span class="nav-item__label">Tasks</span><span id="badgeTasks" class="nav-item__count">0</span></button>
+          </nav>
+
+          <div class="nav__section nav__tags">
+            <div class="nav__heading">
+              <span>Tags</span>
+              <button id="addTagNavBtn" class="icon-btn" style="width:24px;height:24px" title="New tag for selected item"><svg class="ic ic-sm"><use href="#i-plus"/></svg></button>
+            </div>
+            <div id="inlineTagContainer" class="hidden" style="padding:2px 4px 6px">
+              <input id="inlineTagNavInput" class="textbox" type="text" placeholder="#tag, then Enter">
+            </div>
+            <div id="navTagsList"></div>
+          </div>
+
+          <nav class="nav__section">
+            <button class="nav-item" data-nav="archive"><svg class="ic"><use href="#i-archive"/></svg><span class="nav-item__label">Archive</span><span id="badgeArchive" class="nav-item__count">0</span></button>
+            <button class="nav-item" data-nav="trash"><svg class="ic"><use href="#i-trash"/></svg><span class="nav-item__label">Trash</span><span id="badgeTrash" class="nav-item__count">0</span></button>
+          </nav>
+        </div>
+
+        <div class="nav__footer">
+          <button id="openSettingsNavBtn" class="nav-item"><svg class="ic"><use href="#i-settings"/></svg><span class="nav-item__label">Settings</span></button>
+        </div>
+      </aside>
+
+      <!-- ================= CONTENT LAYER ================= -->
+      <div class="content">
+
+        <main class="main">
+          <div class="page-head">
+            <div>
+              <h1 class="page-title"><span id="currentNavTitle">Inbox</span><span id="itemsCountPill" class="page-title__count">0</span></h1>
+              <div id="pageSubtitle" class="page-sub">Everything you saved, in one place.</div>
+            </div>
+          </div>
+
+          <div class="commandbar">
+            <button id="cmdPasteBtn" class="btn" title="Paste clipboard as a new item (Ctrl+V)"><svg class="ic"><use href="#i-paste"/></svg>Paste</button>
+            <button id="cmdPasteScreenshotBtn" class="btn" title="Paste screenshot from clipboard or capture screen (Ctrl+Shift+S)"><svg class="ic"><use href="#i-image"/></svg>Paste screenshot</button>
+            <button id="emptyTrashBtn" class="btn btn--danger hidden"><svg class="ic"><use href="#i-trash"/></svg>Empty trash</button>
+
+            <div id="filterPillsBar" class="segmented" role="tablist" aria-label="Filter by type">
+              <button class="type-pill is-active" data-type-filter="all">All</button>
+              <button class="type-pill" data-type-filter="note">Notes</button>
+              <button class="type-pill" data-type-filter="link">Links</button>
+              <button class="type-pill" data-type-filter="screenshot">Screenshots</button>
+              <button class="type-pill" data-type-filter="file">Files</button>
+              <button class="type-pill" data-type-filter="task">Tasks</button>
+            </div>
+
+            <span class="commandbar__spacer"></span>
+
+            <select id="winSortSelect" class="select" title="Sort">
+              <option value="newest">Newest first</option>
+              <option value="oldest">Oldest first</option>
+              <option value="due">Reminders first</option>
+              <option value="title">Title A–Z</option>
+            </select>
+
+            <div class="segmented segmented--icons">
+              <button id="viewGridModeBtn" class="is-active" title="Grid view"><svg class="ic ic-sm"><use href="#i-grid"/></svg></button>
+              <button id="viewListModeBtn" title="List view"><svg class="ic ic-sm"><use href="#i-list"/></svg></button>
+            </div>
+          </div>
+
+          <div class="stream">
+            <div id="trashRecoveryBanner" class="banner hidden">
+              <svg class="ic"><use href="#i-alert"/></svg>
+              <span>Items in Trash are kept until you empty it. Select <strong>Restore</strong> on any item to bring it back to your Inbox.</span>
+            </div>
+
+            <div id="itemsContainer" class="grid"></div>
+
+            <div id="emptyNotice" class="empty hidden">
+              <img src="assets/mark-256.png" alt="">
+              <div id="emptyTitleText" class="empty__title">Nothing here yet</div>
+              <div id="emptySubText" class="empty__sub">Press Ctrl+N to capture a note, link, file or task.</div>
+            </div>
+          </div>
+
+          <div class="statusbar">
+            <span><span class="status-dot"></span><span id="statusItemsLoaded">0 items</span> · Stored locally</span>
+            <span>DeskInbox — a universal “save it for later”</span>
+          </div>
+        </main>
+
+        <!-- ================= INSPECTOR ================= -->
+        <aside id="winDetailInspector" class="inspector">
+          <div class="inspector__head">
+            <div class="inspector__meta">
+              <span id="inspTypeTag" class="type-badge t-link">Link</span>
+              <span id="inspDateLabel" class="inspector__date"></span>
+            </div>
+            <div class="inspector__actions">
+              <div id="inspRegularActions" class="inspector__actions">
+                <button id="inspStarBtn" class="icon-btn" title="Star"><svg class="ic"><use href="#i-star"/></svg></button>
+                <button id="inspCopyBtn" class="icon-btn" title="Copy"><svg class="ic"><use href="#i-copy"/></svg></button>
+                <button id="inspArchiveBtn" class="icon-btn" title="Archive"><svg class="ic"><use href="#i-archive"/></svg></button>
+                <button id="inspDeleteBtn" class="icon-btn icon-btn--danger" title="Move to Trash"><svg class="ic"><use href="#i-trash"/></svg></button>
+              </div>
+              <div id="inspTrashActions" class="inspector__actions hidden" style="gap:6px">
+                <button id="inspRestoreBtn" class="btn btn--success" style="height:28px"><svg class="ic ic-sm"><use href="#i-restore"/></svg>Restore</button>
+                <button id="inspPermanentDeleteBtn" class="btn btn--danger" style="height:28px">Delete</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="inspector__body">
+            <div>
+              <label class="field-label" for="inspTitleInput">Title</label>
+              <input id="inspTitleInput" class="textbox textbox--title" type="text">
+            </div>
+
+            <div id="inspTypeSpecificCard" class="panel"></div>
+
+            <div>
+              <div class="field-label">
+                <label for="inspContentArea">Content</label>
+                <span id="inspAutosaveIndicator" class="field-hint">Saved</span>
+              </div>
+              <textarea id="inspContentArea" class="textbox" rows="6"></textarea>
+            </div>
+
+            <div class="panel">
+              <div class="panel__title">
+                <span><svg class="ic ic-sm" style="color:var(--teal)"><use href="#i-bell"/></svg>Reminder</span>
+                <div style="display:flex;align-items:center;gap:10px">
+                  <button id="inspClearReminderBtn" class="link-btn hidden" title="Clear reminder">Clear</button>
+                  <button id="triggerTestReminderToastBtn" class="link-btn">Test notification</button>
+                </div>
+              </div>
+              <div class="quick-grid">
+                <button data-quick-remind="later" class="btn">Later today</button>
+                <button data-quick-remind="tomorrow" class="btn">Tomorrow</button>
+                <button data-quick-remind="monday" class="btn">Next week</button>
+              </div>
+              <div id="inspActiveReminderText" class="reminder-text">No reminder set</div>
+            </div>
+
+            <div>
+              <div class="field-label">Tags</div>
+              <div id="inspTagsChips" class="tag-chips"></div>
+              <div class="row">
+                <input id="inspAddTagInput" class="textbox" type="text" placeholder="Add a tag">
+                <button id="inspAddTagSubmitBtn" class="btn">Add</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="inspector__foot">
+            <button id="inspPrimaryActionBtn" class="btn btn--accent btn--block btn--lg">
+              <svg class="ic"><use href="#i-open"/></svg>
+              <span id="inspPrimaryActionLabel">Open</span>
+            </button>
+          </div>
+        </aside>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= QUICK CAPTURE ================= -->
+  <div id="quickBarModal" class="scrim scrim--top hidden">
+    <div class="dialog" id="quickBarDialog" role="dialog" aria-modal="true" aria-label="New capture">
+      <div class="dialog__head" data-tauri-drag-region>
+        <img src="assets/mark-64.png" alt="" data-tauri-drag-region>
+        <input id="quickBarTitleInput" class="capture-input" type="text" placeholder="Paste a link or type a title…">
+        <button id="quickBarCancelBtn" class="icon-btn" title="Close (Esc)"><svg class="ic"><use href="#i-close"/></svg></button>
+      </div>
+      <div class="capture-tabs">
+        <button data-quick-tab="note" class="capture-tab active"><svg class="ic ic-sm"><use href="#i-note"/></svg>Note</button>
+        <button data-quick-tab="link" class="capture-tab"><svg class="ic ic-sm"><use href="#i-link"/></svg>Link</button>
+        <button data-quick-tab="task" class="capture-tab"><svg class="ic ic-sm"><use href="#i-task"/></svg>Task</button>
+        <button data-quick-tab="screenshot" class="capture-tab"><svg class="ic ic-sm"><use href="#i-image"/></svg>Screenshot</button>
+        <button data-quick-tab="file" class="capture-tab"><svg class="ic ic-sm"><use href="#i-folder"/></svg>File</button>
+      </div>
+      <div class="dialog__body">
+        <div id="quickBarScreenshotZone" class="shot-zone hidden">
+          <div class="shot-zone__actions">
+            <button id="quickBarPasteShotBtn" class="btn btn--accent" type="button" title="Paste image from clipboard (Ctrl+V)"><svg class="ic ic-sm"><use href="#i-paste"/></svg>Paste screenshot</button>
+            <button id="quickBarCaptureScreenBtn" class="btn" type="button" title="Capture current screen"><svg class="ic ic-sm"><use href="#i-camera"/></svg>Capture screen</button>
+            <span class="badge-auto-save"><svg class="ic ic-xs"><use href="#i-check"/></svg>Auto-save on paste</span>
+            <span class="shot-zone__hint">Press <span class="kbd">Ctrl+V</span> anywhere to auto-save</span>
+          </div>
+          <div id="quickBarShotPreviewWrap" class="shot-preview hidden">
+            <img id="quickBarShotPreviewImg" src="" alt="Screenshot preview">
+            <div class="shot-preview__bar">
+              <span id="quickBarShotDimsBadge" class="chip chip--teal">Image</span>
+              <button id="quickBarClearShotBtn" class="link-btn" type="button">Remove image</button>
+            </div>
+          </div>
+        </div>
+        <div id="quickBarFileRow" class="file-picker-row hidden">
+          <input id="quickBarFilePathInput" class="textbox" type="text" placeholder="File or image path…" readonly>
+          <button id="quickBarBrowseFileBtn" class="btn" type="button"><svg class="ic ic-sm"><use href="#i-folder"/></svg>Browse…</button>
+          <label class="chk-inline" title="Copy file into DeskInbox data folder">
+            <input type="checkbox" id="quickBarKeepCopyChk" class="checkbox">
+            <span>Keep a copy</span>
+          </label>
+        </div>
+        <textarea id="quickBarContentInput" class="textbox" rows="3" placeholder="Details, snippet or description (optional)" style="min-height:90px"></textarea>
+        <div class="grid-2">
+          <input id="quickBarTagsInput" class="textbox" type="text" placeholder="Tags, comma separated">
+          <select id="quickBarReminderSelect" class="select" style="height:34px">
+            <option value="">No reminder</option>
+            <option value="later">Later today (+3h)</option>
+            <option value="tomorrow">Tomorrow morning (9:00 AM)</option>
+            <option value="monday">Next week (Mon 9:00 AM)</option>
+          </select>
+        </div>
+      </div>
+      <div class="dialog__foot">
+        <span class="dialog__foot-hint"><span class="badge-auto-save" id="quickBarAutoSaveBadge"><svg class="ic ic-xs"><use href="#i-check"/></svg>Auto-save active</span> · <span class="kbd">Enter</span> saves · <span class="kbd">Esc</span> closes</span>
+        <button id="quickBarSaveBtn" class="btn btn--accent">Save to Inbox</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= SETTINGS ================= -->
+  <div id="settingsDialogModal" class="scrim scrim--center hidden">
+    <div class="dialog dialog--settings" role="dialog" aria-modal="true" aria-label="Settings">
+      <div class="settings-hero">
+        <img class="wordmark only-light" src="assets/wordmark-light.png" alt="DeskInbox">
+        <img class="wordmark only-dark" src="assets/wordmark-dark.png" alt="DeskInbox">
+        <p id="settingsVersionText">A universal “save it for later” inbox for Windows · Version 2.0</p>
+        <button id="closeSettingsDialogBtn" class="icon-btn" title="Close"><svg class="ic"><use href="#i-close"/></svg></button>
+      </div>
+      <div class="dialog__body settings-scroll">
+        <div class="setting-row">
+          <div class="setting-row__icon"><svg class="ic"><use href="#i-palette"/></svg></div>
+          <div class="setting-row__text">
+            <div class="setting-row__title">App theme</div>
+            <div class="setting-row__desc">Follow Windows theme by default or pick Light / Dark</div>
+          </div>
+          <div class="radio-group">
+            <label><input type="radio" name="appThemeRadio" id="radioSystem" value="system">System</label>
+            <label><input type="radio" name="appThemeRadio" id="radioNormal" value="normal">Light</label>
+            <label><input type="radio" name="appThemeRadio" id="radioDark" value="dark" checked>Dark</label>
+          </div>
+        </div>
+
+        <div class="setting-row">
+          <div class="setting-row__icon"><svg class="ic"><use href="#i-check"/></svg></div>
+          <div class="setting-row__text">
+            <div class="setting-row__title">Instant auto-save</div>
+            <div class="setting-row__desc">Automatically save screenshots, snippets, and links to Inbox when pasted without manual confirmation</div>
+          </div>
+          <div class="setting-toggles">
+            <label class="chk-inline"><input type="checkbox" id="settingAutoSaveOnPasteChk" class="checkbox" checked><span>Auto-save on paste</span></label>
+          </div>
+        </div>
+
+        <div class="setting-row">
+          <div class="setting-row__icon"><svg class="ic"><use href="#i-inbox"/></svg></div>
+          <div class="setting-row__text">
+            <div class="setting-row__title">Desktop integration</div>
+            <div class="setting-row__desc">Keep DeskInbox in the system tray and launch at sign-in</div>
+          </div>
+          <div class="setting-toggles">
+            <label class="chk-inline"><input type="checkbox" id="settingCloseToTrayChk" class="checkbox" checked><span>Close to tray</span></label>
+            <label class="chk-inline"><input type="checkbox" id="settingStartWithWindowsChk" class="checkbox"><span>Start with Windows</span></label>
+          </div>
+        </div>
+
+        <div class="setting-row">
+          <div class="setting-row__icon"><svg class="ic"><use href="#i-keyboard"/></svg></div>
+          <div class="setting-row__text">
+            <div class="setting-row__title">Quick capture hotkey</div>
+            <div class="setting-row__desc">Global shortcut to open Quick Capture from any app</div>
+          </div>
+          <div class="row" style="align-items:center">
+            <input id="settingHotkeyInput" class="textbox" type="text" value="Ctrl+Shift+Space" style="width:148px;text-align:center;font-family:var(--mono);font-size:11px" readonly title="Click and press a key combination">
+            <button id="settingHotkeyResetBtn" class="btn" type="button" title="Reset to Ctrl+Shift+Space">Reset</button>
+          </div>
+        </div>
+
+        <div class="setting-row">
+          <div class="setting-row__icon"><svg class="ic"><use href="#i-database"/></svg></div>
+          <div class="setting-row__text">
+            <div class="setting-row__title">Local data &amp; backup</div>
+            <div class="setting-row__desc" id="settingDataFolderPath">%LOCALAPPDATA%\DeskInbox</div>
+          </div>
+          <div class="row" style="gap:6px">
+            <button id="openDataFolderBtn" class="btn" type="button" title="Open data folder">Folder</button>
+            <button id="exportJsonBtn" class="btn" type="button" title="Export all items to JSON">Export JSON</button>
+            <button id="importJsonBtn" class="btn" type="button" title="Import items from JSON backup">Import JSON</button>
+          </div>
+        </div>
+
+        <div class="setting-row">
+          <div class="setting-row__icon"><svg class="ic"><use href="#i-globe"/></svg></div>
+          <div class="setting-row__text">
+            <div class="setting-row__title">Website &amp; support</div>
+            <div class="setting-row__desc"><a href="https://www.deskinbox.online" target="_blank" rel="noopener" data-external-link="https://www.deskinbox.online">www.deskinbox.online</a> · <a href="mailto:support@deskinbox.online">support@deskinbox.online</a></div>
+          </div>
+        </div>
+
+        <div class="setting-row">
+          <div class="setting-row__icon"><svg class="ic"><use href="#i-user"/></svg></div>
+          <div class="setting-row__text">
+            <div class="setting-row__title">Yeasin Arafat Sadiq</div>
+            <div class="setting-row__desc"><a href="https://sadiqtbh.dev" target="_blank" rel="noopener" data-external-link="https://sadiqtbh.dev">sadiqtbh.dev</a> · <a href="mailto:hello@sadiqtbh.dev">hello@sadiqtbh.dev</a></div>
+          </div>
+        </div>
+      </div>
+      <div class="dialog__foot">
+        <span class="dialog__foot-hint" id="settingsFooterCopyright">© 2026 DeskInbox · v1.0.0</span>
+        <button id="closeSettingsDialogFooterBtn" class="btn btn--accent">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= SCREENSHOT LIGHTBOX ================= -->
+  <div id="shotLightboxModal" class="scrim scrim--center hidden">
+    <div class="dialog dialog--lightbox" role="dialog" aria-modal="true" aria-label="Screenshot preview">
+      <div class="dialog__head">
+        <span id="shotLightboxTitle" class="setting-row__title" style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Screenshot</span>
+        <span id="shotLightboxDims" class="chip chip--teal"></span>
+        <button id="shotLightboxCopyBtn" class="btn" type="button" title="Copy image to clipboard"><svg class="ic ic-sm"><use href="#i-copy"/></svg>Copy image</button>
+        <button id="shotLightboxCloseBtn" class="icon-btn" title="Close (Esc)"><svg class="ic"><use href="#i-close"/></svg></button>
+      </div>
+      <div class="lightbox__stage">
+        <img id="shotLightboxImg" src="" alt="Screenshot preview">
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= TOAST ================= -->
+  <div id="winToastNotification" class="toast hidden" role="status" aria-live="polite">
+    <div class="toast__app">
+      <img src="assets/mark-64.png" alt="">
+      <span>DeskInbox</span>
+      <button id="closeWinToastBtn" class="icon-btn" title="Dismiss"><svg class="ic ic-sm"><use href="#i-close"/></svg></button>
+    </div>
+    <div class="toast__row">
+      <div class="toast__text">
+        <div id="winToastTitle" class="toast__title">DeskInbox</div>
+        <div id="winToastMessage" class="toast__msg"></div>
+      </div>
+      <button id="toastUndoBtn" class="btn hidden">Undo</button>
+    </div>
+  </div>
+
+  <script src="helpers.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

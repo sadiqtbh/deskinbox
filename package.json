@@ -1,0 +1,16 @@
+{
+  "name": "deskinbox",
+  "version": "1.0.0",
+  "description": "DeskInbox — a universal 'save it for later' desktop app for Windows 10/11",
+  "author": "Yeasin Arafat Sadiq <support@deskinbox.online> (https://sadiqtbh.dev)",
+  "homepage": "https://www.deskinbox.online",
+  "private": true,
+  "scripts": {
+    "dev": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/dev.ps1",
+    "icons": "python scripts/make-icons.py",
+    "build:exe": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build-exe.ps1",
+    "build:msix": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build-msix.ps1",
+    "build:all": "powershell -NoProfile -ExecutionPolicy Bypass -Command \"python scripts/make-icons.py; ./scripts/build-exe.ps1; ./scripts/build-msix.ps1\"",
+    "test": "node --test --experimental-test-coverage tests/helpers.test.js && C:\\Users\\sadiq\\.dotnet\\dotnet.exe test src-native/DeskInbox.Tests/DeskInbox.Tests.csproj -p:RestoreSources=\"C:\\Users\\sadiq\\.nuget\\packages\" --nologo"
+  }
+}
