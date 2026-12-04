@@ -126,15 +126,26 @@ DeskInbox is built on the principle of **absolute data sovereignty**:
 Download directly from the Microsoft Store for automatic background updates and sandboxed security:
 *(Store submission in review)*
 
-### Option 2: Standalone Windows Installer
-Download the latest `DeskInbox-Setup-x64.exe` from [GitHub Releases](https://github.com/sadiqtbh/deskinbox/releases):
+### Option 2: Windows Setup Installer (`.exe`)
+Download [`DeskInbox-Setup-x64.exe`](https://github.com/sadiqtbh/deskinbox/releases/download/v1.0.0/DeskInbox-Setup-x64.exe) from [GitHub Releases](https://github.com/sadiqtbh/deskinbox/releases/tag/v1.0.0):
 ```powershell
 # Silent installation
 DeskInbox-Setup-x64.exe /S
 ```
 
-### Option 3: Sideload MSIX Package
-Download `DeskInbox_x64_sideload.msix` from the release assets and install via Windows App Installer.
+### Option 3: Windows MSI Installer (`.msi`)
+Download [`DeskInbox-Setup-x64.msi`](https://github.com/sadiqtbh/deskinbox/releases/download/v1.0.0/DeskInbox-Setup-x64.msi) for standard per-user Windows Installer deployment.
+
+### Option 4: Store MSIX Package (`.msix`)
+Download [`DeskInbox_x64.msix`](https://github.com/sadiqtbh/deskinbox/releases/download/v1.0.0/DeskInbox_x64.msix) from the release assets (unsigned Partner Center build; sign with `scripts\sign-msix-local.ps1` if sideloading locally).
+
+### Cryptographic Checksums (SHA-256)
+See [`SHA256SUMS.txt`](SHA256SUMS.txt):
+```text
+7D7934A37B9DA6FE932C7B481F3C2DDBE4CD6F94F602A289C74AF77D1EB2C6CC  DeskInbox-Setup-x64.exe
+74BA3A83C84762321130C214CC3D1FE662D11F471FEEAAA0E680658DB221EEF6  DeskInbox-Setup-x64.msi
+C4B0CC40E2FD8E1173EBC0E719B4E00118E7C3724428C6CD98F756353539EEE0  DeskInbox_x64.msix
+```
 
 ---
 
@@ -162,7 +173,10 @@ npm run dev
 # 4. Build standalone installer (dist/DeskInbox-Setup-x64.exe)
 npm run build:exe
 
-# 5. Build Microsoft Store MSIX package (dist/DeskInbox_x64.msix)
+# 5. Build Windows MSI installer (dist/DeskInbox-Setup-x64.msi)
+npm run build:msi
+
+# 6. Build Microsoft Store MSIX package (dist/DeskInbox_x64.msix)
 npm run build:msix
 ```
 

@@ -1,0 +1,41 @@
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+  <Package Name="DeskInbox"
+           Manufacturer="Yeasin Arafat Sadiq"
+           Version="1.0.0.0"
+           UpgradeCode="E4B2F8A1-6C3D-4E9A-B5F2-1D8C4A9E7B30"
+           Scope="perUser"
+           InstallerVersion="500">
+    <SummaryInformation Description="DeskInbox — a universal 'save it for later' desktop app for Windows 10/11" />
+    <MajorUpgrade DowngradeErrorMessage="A newer version of [ProductName] is already installed." />
+    <MediaTemplate EmbedCab="yes" />
+
+    <Icon Id="DeskInboxIcon.ico" SourceFile="$(var.IconPath)" />
+    <Property Id="ARPPRODUCTICON" Value="DeskInboxIcon.ico" />
+    <Property Id="ARPURLINFOABOUT" Value="https://www.deskinbox.online" />
+    <Property Id="ARPHELPLINK" Value="mailto:support@deskinbox.online" />
+
+    <StandardDirectory Id="LocalAppDataFolder">
+      <Directory Id="LocalProgramsFolder" Name="Programs">
+        <Directory Id="INSTALLFOLDER" Name="DeskInbox" />
+      </Directory>
+    </StandardDirectory>
+
+    <StandardDirectory Id="ProgramMenuFolder">
+      <Directory Id="ApplicationProgramsFolder" Name="DeskInbox" />
+    </StandardDirectory>
+
+    <Feature Id="MainFeature" Title="DeskInbox" Level="1">
+      <ComponentGroupRef Id="AppFiles" />
+      <Component Id="StartMenuShortcut" Directory="ApplicationProgramsFolder" Guid="*">
+        <Shortcut Id="DeskInboxStartMenuShortcut"
+                  Name="DeskInbox"
+                  Description="DeskInbox — a universal save it for later"
+                  Target="[INSTALLFOLDER]DeskInbox.exe"
+                  WorkingDirectory="INSTALLFOLDER"
+                  Icon="DeskInboxIcon.ico" />
+        <RemoveFolder Id="CleanUpShortCut" Directory="ApplicationProgramsFolder" On="uninstall" />
+        <RegistryValue Root="HKCU" Key="Software\DeskInbox\Installer" Name="StartMenuShortcut" Type="integer" Value="1" KeyPath="yes" />
+      </Component>
+    </Feature>
+  </Package>
+</Wix>
