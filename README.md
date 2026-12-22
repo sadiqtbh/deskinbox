@@ -28,6 +28,13 @@ C# / WPF desktop app. Requires Windows and the .NET SDK (check the project file 
 dotnet build
 ```
 
+## Official links
+
+- Official website: https://deskinbox.online
+- Press kit: https://deskinbox.online/presskit
+- App page: https://sadiqtbh.dev/apps/deskinbox
+- Microsoft Store: https://apps.microsoft.com/detail/9n20nktqg4g9
+
 ## Privacy
 
 No account. No subscription. Fully offline — your inbox stays on your PC.
