@@ -26,9 +26,19 @@ Scattered links, notes and files everywhere? Capture with a shortcut, find it wi
 
 ## Features
 
+- **Capture anything** — links, notes, tasks, files and screenshots into one inbox on your PC
+- **Global quick capture** — press `Ctrl+Shift+Space` anywhere in Windows
+- **Paste to save** — paste your clipboard straight into the inbox; screenshots, text and links auto-save with `Ctrl+V`
+- **Instant full-text search** — across titles, notes, links and #tags (offline SQLite FTS5), filtering Inbox, Starred, Reminders, Archive and Trash
+- **Tags, stars & archive** — organize with #tags, star what matters, archive what's done, trash the rest
+- **Smart reminders** — later today, tomorrow or Monday, with Windows notifications you can open or snooze
+- **Local & offline** — no account, no cloud, no telemetry; one-click JSON backup & restore
+- **Built for Windows** — Fluent Mica backdrop, dark & light themes, system-tray quick menu and startup launch
+- **Lightweight install** — per-user installer, no administrator rights needed; Windows 10 (19041) or later and Windows 11, x64
+
 ### 1. Capture anything, instantly
 
-Press Ctrl+Shift+Space to capture links, notes, tasks, files and screenshots into one place.
+Press `Ctrl+Shift+Space` anywhere in Windows to capture links, notes, tasks, files and screenshots into one place — without breaking your flow.
 
 <div align="center">
 
@@ -36,9 +46,13 @@ Press Ctrl+Shift+Space to capture links, notes, tasks, files and screenshots int
 
 </div>
 
-### 2. Search and #tags
+### 2. Paste your clipboard straight in
 
-Find anything again with search and #tags.
+Copy something, paste it into DeskInbox, and it is saved. Clipboard screenshots, text and links auto-save on paste (`Ctrl+V`), so nothing gets lost between apps.
+
+### 3. Find anything instantly
+
+Full-text search across titles, notes, links and #tags finds anything in milliseconds, across your Inbox, Starred items, Reminders, Archive and Trash. Organize with #tags, star what matters, archive what's done, and trash the rest.
 
 <div align="center">
 
@@ -46,25 +60,29 @@ Find anything again with search and #tags.
 
 </div>
 
-### 3. Reminders and backup
+### 4. Reminders that suit you
 
-Reminders, plus backup/restore.
+Set a reminder for later today, tomorrow or Monday. Windows notifications let you open the item or snooze it for later.
 
 <div align="center">
 
-<img src="https://deskinbox.online/__l5e/assets-v1/a1126adc-527c-4646-a340-3fed3219c140/deskinbox-store-4.webp" alt="Reminders and backup" width="850" />
+<img src="https://deskinbox.online/__l5e/assets-v1/a1126adc-527c-4646-a340-3fed3219c140/deskinbox-store-4.webp" alt="Reminders" width="850" />
 
 </div>
 
-### 4. Fully offline
+### 5. Local, offline, with backup
 
-No account, no cloud — your inbox stays on your PC. Windows 10 and 11.
+Everything lives on your PC — no account, no cloud, no telemetry. Back up and restore your inbox anytime with one-click JSON backup & restore.
 
 <div align="center">
 
 <img src="https://deskinbox.online/__l5e/assets-v1/2c3e7d63-02c1-4d98-8aaf-5b1269c0f843/deskinbox-store-5.webp" alt="Fully offline" width="850" />
 
 </div>
+
+### 6. Quietly native on Windows
+
+Fluent Mica backdrop with dark & light themes, a system-tray quick menu, and optional startup launch. The per-user installer needs no administrator rights, and DeskInbox lives quietly in your system tray until you need it.
 
 ## Download
 
@@ -76,11 +94,7 @@ Install from the Microsoft Store. Windows 10 and 11.
 
 ## Build from source
 
-C# / WPF desktop app. Requires Windows and the .NET SDK (check the project file for the exact target framework).
-
-```
-dotnet build
-```
+Windows desktop app — see `package.json`, `src/` and `src-tauri/` in this repository for the project layout and build scripts.
 
 ## Official links
 
