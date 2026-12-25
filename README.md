@@ -2,7 +2,11 @@
 
 <img src="https://deskinbox.online/__l5e/assets-v1/5c16147e-0936-47a2-b031-aca6759eb828/deskinbox-logo.png" alt="DeskInbox icon" width="128" height="128" />
 
-# [Open Source] DeskInbox
+# DeskInbox
+
+> [!IMPORTANT]
+> **🌟 100% Open Source & Free** — the full source code is public in this repo under the [MIT license](LICENSE). If it helps you, [⭐ star this repo](https://github.com/sadiqtbh/deskinbox/stargazers) — it really helps other people find it.
+
 **One local inbox on your PC for links, notes and files.**
 
 Scattered links, notes and files everywhere? Capture with a shortcut, find it with search — no cloud account.
